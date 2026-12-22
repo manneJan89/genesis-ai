@@ -368,6 +368,19 @@ The rules every project inherits live in two places:
 
 Project-specific rules go in that project's own `CLAUDE.md` under Conventions.
 
+## Keeping the rules lean
+Current models need fewer instructions, and a long file makes each rule in it less
+likely to be followed. v0.28 cut the shared part of CLAUDE.md from about 2,200 to
+1,000 words and the build path (command, agents, standards) by nearly half. Before
+adding a rule, ask:
+- Would the model do this anyway? Then leave it out.
+- Is it a preference it can't guess, or a mistake that costs real data, money, or
+  security? Then keep it, in one place.
+- Can a permission rule, test, or lint rule enforce it? Then do that instead.
+
+Safety rules aren't candidates for trimming on the grounds that the model is smart.
+When you trim, build the same feature with both versions and compare.
+
 ## Plugin layout
 ```
 plugins/genesis/

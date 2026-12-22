@@ -38,7 +38,7 @@ If there is nothing in progress (no open task in this conversation, clean workin
 tree, no handoff to update), say so and write nothing.
 
 ## "resume": pick up from it
-Do the read-and-verify check from CLAUDE.md ("Session handoff") explicitly, and
+Do the read-and-verify check from CLAUDE.md (the `HANDOFF.md` rule) explicitly, and
 report:
 - what the handoff says (task, phase, next step),
 - what git says (branch, commits since **HEAD when written**, uncommitted changes),

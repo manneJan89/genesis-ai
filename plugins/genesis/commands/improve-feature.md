@@ -16,24 +16,8 @@ subagents **by name explicitly**.
 rules for running agents in parallel, timing phases, splitting work into areas
 around a contract, and the checks and fix loop (Phases 5 and 6 below).
 
-## Handoff (keep it current as you go)
-This run keeps `HANDOFF.md` current so a later session can carry on if this one
-ends. Format: `${CLAUDE_PLUGIN_ROOT}/templates/HANDOFF.template.md`.
-- **At the start:** if a `HANDOFF.md` exists for different work, tell me before
-  replacing it.
-- **At the end of every phase:** overwrite it with where this run stands (phase
-  reached, done, half-done, the exact next step, open questions, decisions not yet
-  in the spec). Take **Branch** and **HEAD** from git. Keep it short. Don't commit it.
-  Plan mode blocks file writes, so while it's on, skip the write and do it as
-  soon as I approve the plan.
-- **Whenever the run stops early** (waiting for my approval, a gate or stop rule,
-  the fix-loop cap, blocked on an asset, or me telling you to stop): write it
-  before you stop. That is when it matters most. Make **Next step** say what
-  unblocks the work.
-- **When the work is done:** move anything in its decisions or open questions
-  that isn't recorded permanently into the spec, the roadmap or `FINDINGS.md`,
-  then delete it with exactly `rm HANDOFF.md` (the one deletion this command
-  pre-approves).
+**Handoff:** read `${CLAUDE_PLUGIN_ROOT}/shared/handoff.md` now and keep
+`HANDOFF.md` current as it says.
 
 ## Phase 1 — Safety net (before touching anything)
 Delegate to the **characterization-tester** subagent to lock in every behavior
@@ -89,7 +73,7 @@ sit alongside the characterization net, which must still be green.
 Load the Genesis standards skills that apply (see CLAUDE.md → Standards), then
 implement the approved plan: yourself for one area, parallel **area-builder**
 subagents for several, then the join (see **Building per area**). **Modify only what the touch budget names; leave all
-other code intact** (per the modification contract in Standards).
+other code intact**.
 
 **The look: keep it, unless an approved design replaces it.**
 - **No approved design for the screen:** the existing look is a Keep. Don't
@@ -177,6 +161,3 @@ Short. A few lines, in this shape, and nothing else unless something needs me:
 Add performance numbers only if the spec had a budget, and a line per updated
 characterization test only if one changed for a reason other than the spec's
 Change/Wrong tags.
-
-If the work is finished, clear `HANDOFF.md` as described under Handoff. If it
-ended blocked, leave it, with **Next step** saying what unblocks it.
