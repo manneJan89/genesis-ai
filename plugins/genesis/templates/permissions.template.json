@@ -18,6 +18,17 @@
       "Bash(git branch -D *)",
       "Bash(git branch * -D *)",
       "Bash(git branch *--delete --force*)",
+      "Bash(git -* push *--force*)",
+      "Bash(git -* push -f*)",
+      "Bash(git -* push * -f*)",
+      "Bash(git -* push * +*)",
+      "Bash(git -* push *--delete*)",
+      "Bash(git -* push -d *)",
+      "Bash(git -* push * -d *)",
+      "Bash(git -* reset *--hard*)",
+      "Bash(git -* clean *-*f*)",
+      "Bash(git -* branch -D *)",
+      "Bash(git -* branch * -D *)",
       "Bash(git filter-branch *)",
       "Bash(git filter-repo *)",
       "Bash(gh repo delete *)",
@@ -93,7 +104,11 @@
       "PowerShell(erase *)",
       "PowerShell(rd *)",
       "PowerShell(ri *)",
-      "PowerShell(rmdir *)"
+      "PowerShell(rmdir *)",
+      "PowerShell(git -* push *)",
+      "PowerShell(git -* reset *)",
+      "PowerShell(git -* clean *)",
+      "PowerShell(git -* branch *)"
     ]
   }
 }

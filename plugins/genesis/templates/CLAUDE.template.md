@@ -1,6 +1,6 @@
 # Project rules
 
-<!-- genesis-standards-version: 0.28.0 — run /genesis:sync after a plugin update to refresh these rules -->
+<!-- genesis-standards-version: 0.29.0 — run /genesis:sync after a plugin update to refresh these rules -->
 
 Set up by the **genesis** plugin. This file loads into every session and every
 subagent, so keep it lean. The rules in this top part are the same in every
@@ -130,6 +130,8 @@ delete the rest.
 - Lint (affected; e.g. `npx nx affected -t lint --base=main`, or the linter on
   the changed files only):
 - Format:
+- Screenshot (opens a running screen and saves an image, to check UI work; e.g. `npx
+  playwright screenshot --viewport-size=390,844 <url> <file>`; blank if there's none):
 - Benchmark / profile (for optimization work):
 - Sanitizer test run (C, C++, Unreal; tests built with AddressSanitizer /
   UndefinedBehaviorSanitizer):

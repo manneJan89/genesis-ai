@@ -1,6 +1,6 @@
 ---
 description: Build a feature from an approved spec, then test, fix, and verify it
-argument-hint: [path/to/spec.md]
+argument-hint: [path/to/spec.md] (optional: light | full)
 allowed-tools: Read, Write, Edit, Grep, Glob, Agent, Skill, Bash(rm HANDOFF.md), Bash(date *)
 ---
 
@@ -9,11 +9,7 @@ Build the spec at: $ARGUMENTS
 If its status is not `approved`, stop and tell me to finish it with
 `/genesis:spec`. The spec is the source of truth for every phase.
 
-Read these now and follow them throughout:
-- `${CLAUDE_PLUGIN_ROOT}/shared/parallel-and-checks.md`
-- `${CLAUDE_PLUGIN_ROOT}/shared/handoff.md`
-
-Delegate to the subagents named below by name.
+Read `${CLAUDE_PLUGIN_ROOT}/shared/handoff.md` now and follow it throughout.
 
 ## Phase 1 — Look, then plan (read-only)
 Find what the spec's targets already look like in the code.
@@ -23,7 +19,14 @@ Find what the spec's targets already look like in the code.
   it; propose extracting it if it needs a variation, and ask before touching its
   call sites. Leave the merely similar alone.
 
+**Pick the route**, unless I named one:
+- **Light** (the default): about ten acceptance criteria or fewer and about ten
+  files or fewer, in one or two areas. You do the work yourself.
+- **Full:** anything bigger, or a feature that *is* sign-in, permissions, or money.
+  Separate agents, in parallel.
+
 Enter plan mode and state:
+- the **route**, with the reason in a few words;
 - the **touch budget**: files to create, and for existing files the functions or
   sections you'll change; nothing else gets touched;
 - the **public surface** you'll add, with signatures (the tests are written against
@@ -42,7 +45,15 @@ The spec needs a resolved design source: a file in `design/`, or an approved
 design. Build it with the project's styling system and house components, not the
 design file's raw CSS. Load `genesis:ux`.
 
-## Phase 3 — Tests first (red)
+## Phases 3 to 5, light route
+Read `${CLAUDE_PLUGIN_ROOT}/shared/light-route.md` and follow it. Then go to
+**Look at it**.
+
+## Phases 3 to 5, full route
+Read `${CLAUDE_PLUGIN_ROOT}/shared/parallel-and-checks.md` and follow it. Delegate to
+the subagents by name.
+
+### Phase 3 — Tests first (red)
 Unless the Test plan skips unit tests:
 1. If existing files will change, have the **characterization-tester** pin their
    current behavior first (one per area).
@@ -55,13 +66,17 @@ Unless the Test plan skips unit tests:
    absence test whose positive counterpart fails. Characterization tests stay
    green.
 
-## Phase 4 — Build (green)
+### Phase 4 — Build (green)
 Implement inside the touch budget until the tests pass (see **Areas and the
 contract**), then the join.
 
-## Phase 5 — Checks, then fixes
-Follow **Checks, in parallel** and **Fix loop**. If the spec has a performance
-budget, measure it and report the number against the target.
+### Phase 5 — Checks, then fixes
+Follow **Checks, in parallel** and **Fix loop**.
+
+## Look at it (both routes)
+- If the change touched UI, follow `${CLAUDE_PLUGIN_ROOT}/shared/look.md`.
+- If the spec has a performance budget, measure it and report the number against the
+  target.
 
 ## Phase 6 — Close out
 - **Components:** update `COMPONENTS.md` for any shared component created or
@@ -76,9 +91,9 @@ budget, measure it and report the number against the target.
 ## Summary
 Only this, unless something needs me:
 
-    Built: <one line>
+    Built: <one line> (<light | full> route)
     Tests: <passed>/<total> (<n> new, <n> of them security); affected tests green
     Updated: <n> existing tests to the spec's changes (test → spec line, one per line), or "none"
-    Checks: security <clean | n fixed | skipped: why>, components <clean | n swapped | n/a>
+    Checks: security <clean | n fixed | skipped: why>, components <clean | n swapped | n/a>, screen <looked at: widths and states | not looked at: why | n/a>
     Time: plan <m>, tests <m>, build <m>, checks and fixes <m>
     Needs you: <(manual) criteria, partial component matches, open items; or "nothing">

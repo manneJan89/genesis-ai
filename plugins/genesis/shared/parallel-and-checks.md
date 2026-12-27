@@ -37,13 +37,13 @@ None of them edits code.
   matches come to me, never a fork.
 
 ## Fix loop
-- A security finding scored 70 or above gets a failing test first (**test-writer**,
-  from the reviewer's description), then the fix.
+- A security finding scored 70 or above, medium severity or worse, gets a failing
+  test first (**test-writer**, from the reviewer's description), then the fix.
 - Fixes go to the **bug-fixer**, one per area in parallel when they don't overlap.
 - Then run the related tests, and re-run only the checks that had findings.
 - **Cap: 3 cycles, 2 for security**, even under a `/goal`. At the cap, stop and
   report what fails, your best hypothesis, and what you'd try next. An open
   critical or high security finding blocks `done`.
-- Medium and low security findings, and the reviewer's "outside this change" list,
-  go to `FINDINGS.md`.
+- Low security findings, any medium one still open at the cap, and the reviewer's
+  "outside this change" list go to `FINDINGS.md`.
 - Ending green: affected tests and lint once more.

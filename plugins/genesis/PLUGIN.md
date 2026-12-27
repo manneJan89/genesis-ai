@@ -193,9 +193,11 @@ instruction, so the protections are layered, strongest first:
      `sh -c`, database command-line tools, migrations, `firebase deploy`;
    - still allowed: `git clean -n`, `--dry-run`, `.env.example`.
    - **Not covered:** `git push origin :branch` (the colon delete form can't be
-     expressed as a rule), a full program path for git (`/usr/bin/git …`), `git -c
-     … push`, and a script with a destructive action hard-coded inside and no
-     flag. Rule matching is case-sensitive.
+     expressed as a rule), a full program path for git (`/usr/bin/git …`), and a
+     script with a destructive action hard-coded inside and no flag. Rule
+     matching is case-sensitive. Since v0.29 options before the git command
+     (`git -c … push --force`, `git -C … reset --hard`) are covered too; those
+     rules were checked against a simulation of the matching, not in Claude Code.
    - Since v0.25 also prompted: recursive deletes (`rm -r`, `rm -rf`, `rm -vrf`,
      `rm dir -rf`, `rm --recursive`), `find -delete`, and `xargs rm` (tested
      against Claude Code 2.1.322; a plain single-file `rm` is not caught). The
@@ -255,7 +257,26 @@ in CLAUDE.md → **Profiles** (`/genesis:sync` adds it to older projects). The
 skills then load only those files, and only for the code at hand: an Angular
 change loads the core plus `client`, never the game or C++ rules.
 
-## Speed: parallel areas, fewer test runs
+## Two routes: light and full
+`/genesis:build-feature` and `/genesis:improve-feature` pick a route and say which in
+the plan. Override it by adding `light` or `full` after the spec path.
+
+| | Light (the default) | Full |
+|---|---|---|
+| For | about ten criteria and ten files or fewer | anything bigger, or a feature that *is* sign-in, permissions, or money |
+| Who works | the main session | separate agents, in parallel |
+| Tests first, security tests, safety rules | yes | yes |
+| Independent security review | when the change touches the trust boundary | the same |
+
+The light route gives up a separate test-writer: the same session writes the tests and
+the code, from the spec and in that order.
+
+**Looking at the screen.** On both routes, UI work isn't done until the changed screen
+has been opened and its screenshots checked, at phone and desktop width. It needs a
+browser tool in the project (the "Screenshot" command in CLAUDE.md) and only runs
+against local data. If it can't look, it says so instead of claiming it did.
+
+## Speed: parallel areas, fewer test runs (full route)
 Builds were slow because every agent ran one after the other and the full suite
 ran after every fix. Now:
 - **Areas in parallel.** A feature that spans backend, frontend or rules is
@@ -279,7 +300,7 @@ ran after every fix. Now:
 Parallel costs about the same tokens (each agent starts fresh either way); it
 just spends them faster, so you can reach your plan's rate limit sooner on a
 heavy day. The shared rules live in `shared/parallel-and-checks.md`, read by
-both build-feature and improve-feature.
+both build-feature and improve-feature on the full route.
 
 ## Components that actually get used
 - The plan names the house component for every UI element it adds.
@@ -379,7 +400,8 @@ adding a rule, ask:
 - Can a permission rule, test, or lint rule enforce it? Then do that instead.
 
 Safety rules aren't candidates for trimming on the grounds that the model is smart.
-When you trim, build the same feature with both versions and compare.
+When you change the rules, use `benchmark/` at the repo root to build the same feature
+with both versions and compare.
 
 ## Plugin layout
 ```
@@ -389,6 +411,7 @@ plugins/genesis/
 ├── commands/                # slash commands → /genesis:<name>
 ├── agents/                  # subagents → genesis:<name>
 ├── skills/                  # ux, standards-*, finding-confidence (load on demand)
+├── shared/                  # steps shared by the build commands (routes, handoff, screen check)
 ├── templates/               # CLAUDE.template.md + spec/roadmap/etc. templates
 └── PLUGIN.md
 ```

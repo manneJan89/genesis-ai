@@ -75,7 +75,8 @@ code.** Design precedes build, like a designer handing off.
 
 ## Phase 5 — Verify
 - The behavior characterization net is **still green** — behavior unchanged.
-- The result matches the approved design across all states.
+- The result matches the approved design across all states. Check that on the running
+  screen: follow `${CLAUDE_PLUGIN_ROOT}/shared/look.md`, and report whether you could.
 - If a **shared component** was redesigned: check its consuming screens still render
   correctly (the blast radius) — the net covers the component; the consumers need a
   render check.
