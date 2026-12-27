@@ -6,10 +6,8 @@ user-invocable: false
 
 # Performance, cost, and scale standards
 
-Part of the Genesis Standards. These rules are binding whenever they apply; they
-load on demand to save context, not because they are optional. Project-specific
-additions live in the project's CLAUDE.md under **Conventions**; where the two
-conflict, the project's CLAUDE.md wins (except over security, which always wins).
+Binding whenever they apply. The project's **Conventions** in CLAUDE.md win where the
+two conflict.
 
 ## Load only what applies
 This file applies to every project. For each profile in CLAUDE.md →
@@ -22,10 +20,8 @@ CLAUDE.md? Work out the profile from the code, say which you assumed, and
 suggest `/genesis:sync`.
 
 ## The universal rules
-- **Performance is a first-class concern.** Don't ship an obviously wasteful
-  approach and defer it to "later". Prefer algorithms that scale; flag
-  quadratic blow-ups, repeated work inside loops, and anything whose cost grows
-  with total data size rather than with what's being shown or processed.
+- **Cost grows with what's shown or processed, not with total data size.** Flag
+  anything that doesn't.
 - **No unbounded growth.** Lists, caches, queues, buffers and logs have a limit
   or an eviction rule.
 - **Measure before optimizing.** Find the real hotspot with a profiler or

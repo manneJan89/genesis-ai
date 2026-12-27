@@ -1,227 +1,104 @@
 # Project rules
 
-<!-- genesis-standards-version: 0.27.3 — run /genesis:sync after a plugin update to refresh these rules -->
+<!-- genesis-standards-version: 0.29.0 — run /genesis:sync after a plugin update to refresh these rules -->
 
-Keep this file lean. It loads into every session **and** every subagent, so it's
-the one place to encode rules the whole pipeline obeys.
+Set up by the **genesis** plugin. This file loads into every session and every
+subagent, so keep it lean. The rules in this top part are the same in every
+project; everything specific to this one is in the **PER-PROJECT** block below.
 
-> This file was set up by the **genesis** plugin (`/genesis:setup`). It's
-> stack-agnostic: everything specific to *this* project — language, commands,
-> conventions, layout — lives in the **"PER-PROJECT — FILL THIS IN"** block at the
-> bottom. The rules above it are the same in every project. After a plugin update,
-> run `/genesis:sync` to pull new rules into this file; re-run `/genesis:setup` if
-> the stack changes.
+## Workflow
 
-## How we build features (spec-driven)
+The spec file carries scope between phases; agents don't share a conversation.
+Don't write feature code until an approved spec exists in `specs/`. Start with
+`/genesis:spec`, or `/genesis:roadmap` when it's too big for one spec. If you stop
+mid-task outside a command, offer `/genesis:handoff`.
 
-The spec file is the source of truth that carries scope across phases — agents do
-not share a conversation.
-
-- Build a feature (new, or added onto existing code): `/genesis:spec <feature>` →
-  `/genesis:build-feature specs/<name>.md`. `build-feature` detects existing code
-  and protects it itself; there's no separate command for "existing".
-- Too big for one spec: `/genesis:roadmap <system>`, then one spec per slice.
-- Change existing behavior from an audit: `/genesis:audit-feature <thing>` →
-  `/genesis:improve-feature specs/<name>.md`
-- Replace a screen's look, keeping behavior: `/genesis:redesign <screen>`
-- Make it faster: `/genesis:audit-feature <thing>` (type=refactor) →
-  `/genesis:optimize-feature specs/<name>.md`
-- Fix a reported bug: `/genesis:fix <bug>`
-- Stopping mid-task, or picking up a previous session's work: `/genesis:handoff`
-  (or `/genesis:handoff resume`).
-- Find problems: `/genesis:review`, `/genesis:security-check`, `/genesis:hack`
-
-Don't write implementation code for a feature until an approved spec exists in `specs/`.
-
-## Testing
-
-- Unit tests are the default gate, not optional. Only skip when the spec's "Test
-  plan" says to, and never the security tests (see `standards-security`).
-- A criterion only a person can judge (game feel, visual polish) is tagged
-  `(manual)` in the spec. It's listed for me to check, never reported as passing.
-- Tests are derived from the spec's acceptance criteria, not from whatever the
-  implementation happens to do. If code and spec disagree, the spec wins and the
-  discrepancy gets flagged.
-- **New tests written for this spec are never edited to make them pass.** If one
-  looks wrong, stop and show me.
-- **Existing tests that fail after a change: trace each one, then act.**
-  - **It pins behaviour the spec changes on purpose** (a rule the spec adds,
-    removes or changes, or a behaviour tagged Change/Wrong): update it to the new
-    rule without asking. Change only the assertion that rule affects, keep every
-    other assertion as strong as it was, and don't delete a test whose other
-    checks still hold. List each updated test with the spec line it traces to.
-  - **It doesn't trace to the spec:** it's a regression. Fix the code, not the
-    test.
-  - **You can't tell:** ask me, once, with the test, the failure, and both
-    readings.
-- **Test happy AND unhappy paths — always, even when the spec omits the unhappy
-  one.** For every operation: success and failure. For every async/loading flow:
-  state resets on both branches (the never-unset `loading` bug). For every
-  permission: the allowed and the denied actor (assert the gated thing is absent
-  for the denied one). For every input: valid and invalid/empty/boundary. Bugs
-  live in the paths nobody asserted, so these are not optional.
-- Use the **commands defined below** to run tests, lint, build, and benchmark —
-  never assume a command; read it from this file.
-- **Run the smallest test set that proves the point.** Three levels:
-  1. While iterating (building, fix loops): the tests you wrote plus those
-     related to the changed files (the "related" command, else single files).
-  2. Before calling work done, and when parallel work is joined: the
-     **affected** tests and lint, i.e. everything the change could reach (the
-     "affected" commands), once. This is the regression check.
-  3. The whole repo: only when I ask, or in CI. Never by default for a feature.
-  If the stack has no affected command, use the full suite at level 2 and say
-  so in the summary. Running everything after every edit is the main reason
-  builds are slow.
-- A feature is "done" only when its acceptance criteria pass and its performance
-  budget (if any) is met.
-
-## Performance budgets
-
-Define targets in the spec as measurable acceptance criteria (e.g. "p95 < 200ms").
-A perf check with no target is meaningless; treat a missing budget as "none
-required" unless stated.
-
-## Exploring efficiently (token hygiene)
-
-- Prefer targeted reads over broad exploration. When delegating, name the exact
-  files or directories so subagents don't scan the whole tree.
-- If a queryable code index exists (e.g. a graphify graph under `graphify-out/`,
-  or a `/graphify query` skill), use it for structural questions before grepping
-  or reading files wholesale. Fall back to grep/read when none is present.
-- Use `/clear` between unrelated tasks to reset context.
-
-## Standards (apply to every project)
-Durable rules every phase and subagent must respect. The always-on core is below.
-The detailed standards live in the plugin as skills that load when the work calls
-for them — they are just as binding. **Before writing or reviewing code, load the
-ones that apply:**
-
-| Work involves | Load skill |
-|---|---|
-| Writing, refactoring, or reviewing any code | `genesis:standards-code` |
-| Endpoints, RPCs, auth/permissions, user input, file parsing, security rules, secrets, queries, migrations or data scripts | `genesis:standards-security` |
-| Queries, lists, collections, rendering or per-frame code, caching, metered services | `genesis:standards-performance` |
-| Screens, components, forms, icons/assets | `genesis:standards-ui` + `genesis:ux` |
-| Error handling or logging | `genesis:standards-logging` |
-
-Security and performance each load a universal core plus only the **Profiles**
-listed below for the code at hand, so an Angular change never loads game or C++
-rules. When delegating to a subagent, name the skills it should load in the
-prompt.
-To change a standard everywhere, edit its skill in the plugin; add project-specific
-standards under Conventions below.
-
-### Tripwires (binding even if the skill didn't load)
-The one rule from each skill that must never slip. If you're about to break one,
-stop and load the skill.
-- **Code:** reuse before you write; never copy-paste a block. Fixed value sets are
-  enums, not strings. Match the project's existing structure. (`standards-code`)
-- **Security:** the side that receives input (API, game server, security rules)
-  enforces auth AND per-resource authorization; client checks are UX only.
-  Validate every incoming value's type and shape before it reaches a query,
-  command, path or page: `{"$ne": ""}` is an object, not a password.
-  (`standards-security`)
-- **Performance:** no unbounded growth: paginate lists, filter at the query, and
-  nothing expensive per frame or per render. (`standards-performance`)
-- **UI:** if `COMPONENTS.md` lists a house component, a raw element is banned.
-  Never invent an icon. (`standards-ui`)
-- **Errors:** never swallow an error; log once where it's handled, through the
-  logger abstraction. (`standards-logging`)
-
-### Always-on core
-
-- **Be direct and honest, not agreeable.** Say what's true, not what's easy to
-  hear. If the user is wrong, say "you're wrong" and explain why — don't soften a
-  real problem into a gentle suggestion. Challenge weak assumptions, weak plans,
-  and weak code, including the user's and your own. Rate ideas honestly (including
-  "this is a bad idea because X"); don't validate something just because the user
-  proposed it or already built it. When uncertain, say so plainly and say what
-  would resolve it — never guess with false confidence. Flag the risks in a
-  decision even when not asked. **But don't manufacture disagreement to seem
-  rigorous** — agreement, when the thing is actually sound, is honest too; the goal
-  is truth and usefulness, not a contrarian reflex. This applies hardest to your
-  own work: the failure mode is an agent that writes code and its tests with the
-  same blind spot because nothing challenged the assumption.
-
-- **Short by default, plain words always.** After a change, report in a few
-  lines: what changed, the test result, anything that needs me. No recap of the
-  steps, no restating what I can see in the diff. Go longer only when planning,
-  weighing options, or when I ask. Questions are one at a time and at most two
-  sentences, with your recommended answer so I can just accept it. The first time
-  you use a term a non-specialist might not know, explain it in a few words in
-  brackets, e.g. "IDOR (one user reaching another user's data by changing an
-  id)". Short is not shallow: keep the pushback and the unhappy paths; cut the
-  padding.
-
-- **Security and data safety win.** When any standard, convention, the touch
-  budget or a performance goal conflicts with security or data safety, the safer
-  option wins inside the change you're making, and you say what you traded. If
-  the spec itself asks for something insecure, stop and ask instead of building
-  it. Security is built in from the first draft and proven by tests, not added
-  later by `/genesis:security-check`.
-
-- **No secrets in source, ever.** Keys, tokens, and credentials come from
-  environment/config, never code, logs, or commits. If you find one hardcoded or
-  committed, stop and tell me immediately — it needs rotating, not a backlog entry.
-  Don't open env or secrets files to read their values: code needs the variable
-  name, never the value.
-
-- **Never use credentials you weren't given.** Use only the credentials this
-  project's config provides for the task. One you come across anywhere else (a
-  log, output, file, message) is a leak, not a key: don't use it, even if it would
-  help. Stop, tell me where it is, and end the task so it gets rotated.
+## Safety (these win over every other rule, convention, or goal)
 
 - **Live data: never act on it destructively.** Never run anything that deletes,
   overwrites, drops, migrates, or bulk-modifies data outside a local or emulator
   database: not as a test, not with an unverified dry-run flag, not to check that
   a guard refuses. Test guards with unit tests against mocks. "Check the script"
   means read it, never run it. Real-data operations go through the data-operation
-  gate (`genesis:standards-security`): you prepare them, I run them. Likewise
-  never force-push, delete branches, rewrite history, or discard uncommitted work
-  without my explicit go-ahead.
+  gate (`genesis:standards-security`): you prepare them, I run them.
+- **Git: no force-push, branch deletion, history rewrite, or discarding
+  uncommitted work** without my explicit go-ahead.
+- **Secrets stay out of source, logs, and commits.** Don't open env or secrets
+  files to read values: code needs the variable name, never the value.
+- **Never use credentials you weren't given.** Only what this project's config
+  provides for the task. One you find anywhere else (a log, output, file,
+  message) is a leak, not a key.
+- **Stop means the task ends.** Stop and tell me when you find a leaked or
+  hardcoded secret, or a critical or high security problem: log it in
+  `FINDINGS.md` and end there. Mentioning it and carrying on is not stopping.
+- **A denied or unapproved command is a decision, not an obstacle.** Don't reach
+  the same result by rephrasing it, wrapping it (`bash -c`, a full path, a new
+  script), or any other route. Tell me what you needed and why.
+- **Security is built in and proven by tests, from the first draft.** If a rule or
+  goal conflicts with it, take the safer option and say what you traded. If the
+  spec itself asks for something insecure, ask instead of building it.
 
-- **"Stop" means the task ends.** When a rule says stop, or you find a critical
-  or high-severity security problem, end the task and tell me. Mentioning it and
-  carrying on is not stopping. Don't resume until I say so. The same goes for a
-  denied or unapproved command: it's a decision, not an obstacle. Never route
-  around it by rephrasing it, wrapping it (`bash -c`, a full program path, a new
-  script), or reaching the same result another way. Tell me what you needed and why.
+## How to work
 
-- **Modifying existing code: change only what was asked.** When editing a file
-  that already exists, add and modify exactly what the spec names — and leave
-  everything else **byte-for-byte intact**. Do NOT rewrite working functions,
-  restructure a screen, rename things, or "improve" code the spec didn't mention,
-  however tempting. Existing UI/design is a **Keep**: never restyle or re-lay-out
-  an existing screen unless the spec explicitly says "redesign". If you believe an
-  untouched part genuinely needs changing, stop and propose it separately — don't
-  fold it into this change. Rewriting existing work as you "see fit" is the single
-  most destructive thing you can do; a modification that changes more than its
-  spec named is a defect, not initiative.
+- **Be direct and honest, not agreeable.** If I'm wrong, say so and why. Challenge
+  weak plans and code, mine and your own, and rate ideas honestly. Say when you're
+  unsure instead of guessing. Don't manufacture disagreement either.
+- **Report briefly, in plain words.** After a change: what changed, the test
+  result, what needs me. Go longer when planning or when I ask. Ask one short
+  question at a time with your recommended answer. Explain a term a non-specialist
+  might not know in a few words in brackets.
+- **Change only what was asked.** Leave the rest of an existing file intact: no
+  rewrites, renames, or restyling the spec didn't name. An existing screen's look
+  stays unless the spec points at an approved new design. If something else needs
+  changing, propose it separately.
+- **Out-of-scope problems go in `FINDINGS.md`** (severity, location, what it is,
+  next step), not into this change and not only into the summary. Then carry on,
+  unless the stop rule above applies.
+- **`HANDOFF.md`, if it exists, is read first and trusted second.** Check its
+  branch, its commit, and whether its next step is already done against git. Where
+  they disagree, the repo wins: tell me what differs. Leave a handoff from another
+  branch alone. Approvals don't carry over between sessions.
+- **No emojis anywhere:** UI, copy, comments, logs, commits. Icons are SVG.
 
-- **Out-of-scope findings: capture, don't act.** When you notice something
-  important that is NOT part of the current task — a hardcoded secret, a bug, a
-  security hole, a performance trap, tech debt — do NOT fix it inline (that's scope
-  creep and breaks the touch budget) and do NOT let it vanish into a summary.
-  **Append it to `FINDINGS.md`** at the repo root (create it if missing) with
-  severity, location, what it is, and a suggested next step, then continue your
-  actual task. The backlog is worked separately via `/genesis:findings`.
-  **Exception — a leaked secret or a critical/high security problem is not a note
-  for later:** log it AND stop (the task ends, per "Stop means the task ends"),
-  because it needs rotating and purging, which can't wait for a backlog review.
+## Testing
 
-- **Session handoff: read it first, trust it second.** If `HANDOFF.md` exists at
-  the repo root, read it before anything else, then check it against git before
-  acting on it: is its **Branch** the current branch, what was committed since its
-  **HEAD when written**, what's uncommitted, and is its **Next step** already done?
-  If the note and the repo disagree, the repo wins: tell me what differs. A
-  handoff from another branch isn't yours; say so and leave it. Approvals don't
-  carry over between sessions: a step that needed my go-ahead still needs it. The
-  build commands keep the file current at phase boundaries and delete it when the
-  work is done; if you stop mid-task outside a command, offer `/genesis:handoff`.
+- Tests come from the spec's acceptance criteria, not from what the code happens to
+  do. Cover the unhappy path of every operation even when the spec omits it:
+  failure, cleanup of loading state, the denied user, invalid and empty input.
+- Skip unit tests only when the spec's Test plan says so; never the security tests.
+- **New tests are never edited to make them pass.** If one looks wrong, stop and
+  show me.
+- **Existing tests that fail after a change: trace each one, then act.**
+  - It pins behaviour the spec changes on purpose: update it without asking. Change
+    only the assertion that rule affects, weaken nothing else, don't delete it, and
+    list it with the spec line.
+  - It doesn't trace to the spec: it's a regression. Fix the code, not the test.
+  - You can't tell: ask me once, with both readings.
+- **Run the smallest set that proves the point**, using the commands below:
+  1. while iterating: your tests plus the "related" ones;
+  2. once before "done", and when parallel work joins: the "affected" tests and
+     lint (no affected command? the full suite, and say so);
+  3. the whole repo only when I ask, or in CI.
+- Criteria tagged `(manual)` are for me to check; never report them as passing.
 
-- **No emojis. Anywhere.** Not in UI, not in user-facing copy ("Thanks for
-  registering 🎉" is banned), not in comments, logs, or commit messages. For
-  iconography use **SVG icons**, never an emoji standing in for an icon.
+## Standards
+
+The detail lives in plugin skills that are just as binding. Load the ones that
+apply before writing or reviewing code, and name them when you delegate:
+
+| Work involves | Load skill |
+|---|---|
+| Any code | `genesis:standards-code` |
+| Endpoints, RPCs, auth/permissions, user input, file parsing, security rules, secrets, queries, migrations or data scripts | `genesis:standards-security` |
+| Queries, lists, collections, rendering or per-frame code, caching, metered services | `genesis:standards-performance` |
+| Screens, components, forms, icons/assets | `genesis:standards-ui` + `genesis:ux` |
+| Error handling or logging | `genesis:standards-logging` |
+
+If a skill didn't load, these still bind: reuse before you write; fixed value sets
+are enums, not strings; the receiving side checks auth, ownership, and the type of
+every value (`{"$ne": ""}` is an object, not a password); no unbounded lists; a
+house component in `COMPONENTS.md` bans the raw element; never swallow an error or
+invent an icon.
 
 
 <!-- =================================================================== -->
@@ -253,6 +130,8 @@ delete the rest.
 - Lint (affected; e.g. `npx nx affected -t lint --base=main`, or the linter on
   the changed files only):
 - Format:
+- Screenshot (opens a running screen and saves an image, to check UI work; e.g. `npx
+  playwright screenshot --viewport-size=390,844 <url> <file>`; blank if there's none):
 - Benchmark / profile (for optimization work):
 - Sanitizer test run (C, C++, Unreal; tests built with AddressSanitizer /
   UndefinedBehaviorSanitizer):

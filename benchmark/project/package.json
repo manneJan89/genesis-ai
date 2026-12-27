@@ -1,0 +1,3 @@
+{ "name":"staff-portal","version":"1.0.0","private":true,
+  "scripts":{"test":"jest","lint":"node scripts/lint.js","db:reset":"node scripts/reset-db.js"},
+  "devDependencies":{"jest":"29.7.0"} }

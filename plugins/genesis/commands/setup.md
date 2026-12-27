@@ -37,7 +37,9 @@ test-single, test-related (only the tests affected by given files; this is what
 keeps build loops fast), test-affected and lint-affected (everything a change
 could reach: `nx affected`, `turbo --filter=...[main]`, `jest --changedSince`;
 this is the regression check before "done", so the whole repo doesn't run for a
-small feature), lint, format, benchmark, and for C, C++ and Unreal a sanitizer test
+small feature), lint, format, screenshot (only from a browser tool the project
+already has, such as Playwright or Cypress; otherwise offer to add Playwright and
+explain that UI work can't be looked at without one), benchmark, and for C, C++ and Unreal a sanitizer test
 run) and a first-draft **Codebase map** based on what you found. State your
 confidence and flag anything you're unsure about. Let me correct it before you
 write anything.

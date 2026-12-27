@@ -3,3 +3,6 @@ Thumbs.db
 *.swp
 .idea/
 .vscode/
+
+benchmark/.work/
+node_modules/

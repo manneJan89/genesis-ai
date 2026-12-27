@@ -20,10 +20,14 @@ rules aren't loading at all; tell me, and offer to add the line.
 
 Read the project's `CLAUDE.md` (or `CLAUDE.genesis.md`) and the current template at
 `${CLAUDE_PLUGIN_ROOT}/templates/CLAUDE.template.md`. Focus on the **rule
-sections** that ship in the template — Standards, and the workflow/testing/
-token-hygiene guidance above the per-project block. Diff them:
+sections**: everything above the per-project block. Diff them:
 - rules present in the template but **missing** from my CLAUDE.md → candidates to add
 - rules **changed** in the template → candidates to update
+- Genesis rules in my file that the template **no longer has**, or now says more
+  briefly → candidates to remove or replace. From v0.28 the template is much
+  shorter: general good practice went, safety rules stayed. Left alone, the old
+  long text keeps loading in every session, so this matters as much as the
+  additions
 - rules I appear to have **customized** locally → flag, don't overwrite
 
 Do NOT touch my **PER-PROJECT block** (Project, Commands, Profiles, Component
@@ -62,8 +66,9 @@ From v0.20.0 the detailed Standards moved out of CLAUDE.md into the plugin's
 which skill to load when. If this project's CLAUDE.md still has the long Standards
 section, the sync replaces it with the new short one. Before doing that:
 - compare each old rule against the new always-on core and the
-  `${CLAUDE_PLUGIN_ROOT}/skills/standards-*/SKILL.md` files — the rules were moved
-  there word for word, so a matching rule is covered and can be removed safely;
+  `${CLAUDE_PLUGIN_ROOT}/skills/standards-*/SKILL.md` files — the rules moved
+  there and were shortened in v0.28, so match them by meaning, not wording; one
+  that is covered can be removed safely;
 - any rule that does **not** match (one I added or edited locally) is a
   customization — move it into **Conventions** (the per-project block) so it
   survives, and list it for me.
@@ -74,6 +79,8 @@ your Conventions").
 Present a clear, grouped summary:
 - **New rules to add** (e.g. "Out-of-scope findings: capture to FINDINGS.md")
 - **Rules that changed** (old → new, briefly)
+- **Rules to remove** (dropped or shortened in the template; for each safety rule,
+  say where it lives in the new text, so I can see none was lost)
 - **Local customizations detected** (I'll decide whether to keep mine or take the
   template's — default to keeping mine)
 
@@ -81,7 +88,7 @@ Ask which to apply. Don't apply anything until I confirm.
 
 ## 3. Apply
 On my okay, merge the approved rules into `CLAUDE.md` in place — add missing ones,
-update changed ones — preserving my per-project block and any customizations I
+update changed ones, remove dropped ones — preserving my per-project block and any customizations I
 chose to keep. Also:
 - If the template references files this project lacks because they postdate its
   setup (e.g. `FINDINGS.md`), create them from their templates

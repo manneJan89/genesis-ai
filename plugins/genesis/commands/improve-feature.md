@@ -1,6 +1,6 @@
 ---
 description: Improve an existing feature from an approved audit spec, safely
-argument-hint: [path/to/spec.md]
+argument-hint: [path/to/spec.md] (optional: light | full)
 allowed-tools: Read, Write, Edit, Grep, Glob, Agent, Skill, Bash(rm HANDOFF.md), Bash(date *)
 ---
 
@@ -12,28 +12,21 @@ the spec whenever you delegate, and pass the relevant details in the delegation
 prompt — subagents start fresh and only see what you give them. Delegate to
 subagents **by name explicitly**.
 
-**Read `${CLAUDE_PLUGIN_ROOT}/shared/parallel-and-checks.md` now.** It holds the
-rules for running agents in parallel, timing phases, splitting work into areas
-around a contract, and the checks and fix loop (Phases 5 and 6 below).
+**Pick the route first**, unless I named one, and say which in the plan:
+- **Light** (the default): about ten changed behaviors or fewer and about ten files
+  or fewer, in one or two areas. Read `${CLAUDE_PLUGIN_ROOT}/shared/light-route.md`.
+  Wherever a phase below names the characterization-tester, test-writer,
+  area-builder, e2e-tester or bug-fixer, do that step yourself. Only the
+  **security-reviewer** stays separate.
+- **Full:** anything bigger, or a change to sign-in, permissions, or money. Read
+  `${CLAUDE_PLUGIN_ROOT}/shared/parallel-and-checks.md`: it holds the rules for
+  running agents in parallel, splitting work into areas around a contract, and the
+  checks and fix loop.
 
-## Handoff (keep it current as you go)
-This run keeps `HANDOFF.md` current so a later session can carry on if this one
-ends. Format: `${CLAUDE_PLUGIN_ROOT}/templates/HANDOFF.template.md`.
-- **At the start:** if a `HANDOFF.md` exists for different work, tell me before
-  replacing it.
-- **At the end of every phase:** overwrite it with where this run stands (phase
-  reached, done, half-done, the exact next step, open questions, decisions not yet
-  in the spec). Take **Branch** and **HEAD** from git. Keep it short. Don't commit it.
-  Plan mode blocks file writes, so while it's on, skip the write and do it as
-  soon as I approve the plan.
-- **Whenever the run stops early** (waiting for my approval, a gate or stop rule,
-  the fix-loop cap, blocked on an asset, or me telling you to stop): write it
-  before you stop. That is when it matters most. Make **Next step** say what
-  unblocks the work.
-- **When the work is done:** move anything in its decisions or open questions
-  that isn't recorded permanently into the spec, the roadmap or `FINDINGS.md`,
-  then delete it with exactly `rm HANDOFF.md` (the one deletion this command
-  pre-approves).
+On either route, every Keep behavior is still pinned before anything changes.
+
+**Handoff:** read `${CLAUDE_PLUGIN_ROOT}/shared/handoff.md` now and keep
+`HANDOFF.md` current as it says.
 
 ## Phase 1 — Safety net (before touching anything)
 Delegate to the **characterization-tester** subagent to lock in every behavior
@@ -89,7 +82,7 @@ sit alongside the characterization net, which must still be green.
 Load the Genesis standards skills that apply (see CLAUDE.md → Standards), then
 implement the approved plan: yourself for one area, parallel **area-builder**
 subagents for several, then the join (see **Building per area**). **Modify only what the touch budget names; leave all
-other code intact** (per the modification contract in Standards).
+other code intact**.
 
 **The look: keep it, unless an approved design replaces it.**
 - **No approved design for the screen:** the existing look is a Keep. Don't
@@ -119,8 +112,9 @@ Make the Phase 3 tests pass without editing them (new tests are never edited to
 pass). If one looks wrong, stop and
 show me rather than bending it. Run the lint/type-check command before moving on.
 
-## Phase 5 — Checks, in parallel
-Follow **Checks, in parallel** in the shared file: e2e-tester (including the
+## Phase 5 — Checks
+Light route: steps 5 and 6 of the light route. Full route: follow **Checks, in
+parallel** in the shared file: e2e-tester (including the
 untouched characterization tests, which guard against regressions),
 security-reviewer (when the change touches the trust boundary) and
 component-moderator (when it touched UI), launched together.
@@ -133,8 +127,11 @@ mismatches as defects for the fix loop. Minor pixel drift from existing project
 styles is fine.
 
 ## Phase 6 — Fix loop
-Follow **Fix loop** in the shared file. The Keep characterization tests must be
+Follow **Fix loop** in the shared file (light route: step 7). The Keep characterization tests must be
 green at the end; a fix that breaks one is a regression, not progress.
+
+## Phase 6.5 — Look at it
+If the change touched UI, follow `${CLAUDE_PLUGIN_ROOT}/shared/look.md`.
 
 ## Phase 7 — Performance
 Verify the spec's performance budget with a real measurement. For refactors aimed
@@ -167,16 +164,13 @@ If the spec names no roadmap, skip this phase.
 ## Phase 9 — Summary
 Short. A few lines, in this shape, and nothing else unless something needs me:
 
-    Changed: <one line>
+    Changed: <one line> (<light | full> route)
     Tests: <passed>/<total>; Keep net green; <n> characterization tests updated (Change/Wrong)
     Updated: <n> older tests to the spec's changes (test → spec line, one per line), or "none"
-    Checks: security <clean | n fixed | skipped: why>, components <clean | n swapped>, design <matched | n fixed | not applied>
+    Checks: security <clean | n fixed | skipped: why>, components <clean | n swapped>, design <matched | n fixed | not applied>, screen <looked at: widths and states | not looked at: why | n/a>
     Time: net <m>, plan <m>, tests <m>, build <m>, checks <m>, fixes <m>
     Needs you: <(manual) criteria, partial component matches, open items; or "nothing">
 
 Add performance numbers only if the spec had a budget, and a line per updated
 characterization test only if one changed for a reason other than the spec's
 Change/Wrong tags.
-
-If the work is finished, clear `HANDOFF.md` as described under Handoff. If it
-ended blocked, leave it, with **Next step** saying what unblocks it.

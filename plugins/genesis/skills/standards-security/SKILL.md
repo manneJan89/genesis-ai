@@ -6,11 +6,8 @@ user-invocable: false
 
 # Security standards
 
-Part of the Genesis Standards. These rules are binding whenever they apply; they
-load on demand to save context, not because they are optional. Project-specific
-additions live in the project's CLAUDE.md under **Conventions**, and win over
-these on anything else, but **a project convention can't weaken security**: one
-that would is flagged to me, not followed.
+Binding whenever they apply. **A project convention can't weaken these**: flag one
+that would, don't follow it.
 
 ## Load only what applies
 This file applies to every project. The rest is in this skill's folder,
@@ -27,9 +24,6 @@ needs:
   import), read `data-operations.md`: it's a gate you must follow.
 - No Profiles section in CLAUDE.md? Work out the profile from the code, say
   which you assumed, and suggest `/genesis:sync`.
-
-Security beats every other standard when they conflict (CLAUDE.md, "Security
-and data safety win").
 
 ## The universal rules
 - **Trust boundary.** Anything arriving from a party you don't control is
